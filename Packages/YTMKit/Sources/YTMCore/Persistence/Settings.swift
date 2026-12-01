@@ -32,7 +32,7 @@ public enum Accent: String, Codable, CaseIterable, Sendable {
     /// As `0xRRGGBB`, or nil for the artwork's, which changes with the song.
     public var rgb: UInt32? {
         switch self {
-        case .lily: 0xd65db1  // The orchid of Lily's icon
+        case .lily: 0x2f5cff  // Lily's own blue
         case .red: 0xff0033  // YouTube Music's red
         case .orange: 0xff6a13
         case .green: 0x1db954
@@ -97,7 +97,8 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Report songs played to the signed-in account's YouTube history.
     public var youtubeHistory = true
     public var ratingButtons = true
-    public var look: Look = .black
+    /// The phone's appearance, Light or Black, unless another look is chosen.
+    public var look: Look = .system
     public var accent: Accent = .lily
     /// Off metered networks, as downloads, since each clip is several MB.
     public var animatedArt: AnimatedArt = .wifi
@@ -105,6 +106,9 @@ public struct Settings: Codable, Equatable, Sendable {
     public var lyricsTranslation = false
     /// Likewise its romanisation.
     public var lyricsRomanisation = false
+    /// Lyrics' block-by-block motion exaggerated ten times over, with the offset drawn over each phrase, so the wave
+    /// can be seen on a phone and told apart from a plain scroll. A check, not a look.
+    public var lyricsDiagnostics = false
     /// The account has been served Premium formats, so songs without them (music videos) never mark it as not Premium.
     public var premiumAccount = false
     /// The account was taken as without Premium: songs start on the free stream while a background check confirms it.

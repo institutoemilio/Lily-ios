@@ -32,6 +32,8 @@ public struct MotionClip: Sendable {
     }
     /// Loading the song, or stalled waiting on the network while playing.
     public internal(set) var isBuffering = false
+    /// A blend between the song playing and the one queued after it is under way, which the player's bar says.
+    public internal(set) var isMixing = false
     /// The song's length in seconds; 0 until known.
     public internal(set) var duration = 0.0
     /// The playing song's lyrics. They load while `showsLyrics` is set.

@@ -19,11 +19,45 @@ extension PlayerController {
         apply(settings.value)
     }
 
+    /// As the queue's own Shuffle button turns it on or off, leaving Smart Shuffle to Settings, which cycles the three.
+    public func setShuffle(_ on: Bool) {
+        guard (settings.value.shuffle != .off) != on else { return }
+        settings.value.shuffle = on ? .on : .off
+        apply(settings.value)
+    }
+
     public func cycleRepeat() {
         settings.value.repeatMode = switch settings.value.repeatMode {
         case .off: .all
         case .all: .one
         case .one: .off
+        }
+        apply(settings.value)
+    }
+
+    public func setRepeat(_ mode: RepeatMode) {
+        guard settings.value.repeatMode != mode else { return }
+        settings.value.repeatMode = mode
+        apply(settings.value)
+    }
+
+    /// Off, then similar songs after the queue's own, as the queue's AutoPlay button turns it.
+    public func toggleAutoplay() {
+        settings.value.autoplay.toggle()
+        apply(settings.value)
+    }
+
+    /// The fourth of the queue's buttons: no blend, a crossfade, or Automix, which our engine really plans from
+    /// both songs' sound. Each is the setting Settings ▸ Playback keeps.
+    public func cycleTransition() {
+        let current = settings.value
+        if current.automix {
+            settings.value.automix = false
+            settings.value.crossfade = false
+        } else if current.crossfade {
+            settings.value.automix = true
+        } else {
+            settings.value.crossfade = true
         }
         apply(settings.value)
     }
@@ -88,6 +122,10 @@ extension PlayerController {
         }
         if old.shuffle != new.shuffle || old.repeatMode != new.repeatMode {
             queueEdited()
+        }
+        if old.autoplay, !new.autoplay {
+            // AutoPlay's recommendations stop being offered; the song playing and the queue's own songs stay.
+            dropAutoplay()
         }
         if old.blockedArtists != new.blockedArtists {
             // Only those just blocked, so a song chosen by one blocked before stays.

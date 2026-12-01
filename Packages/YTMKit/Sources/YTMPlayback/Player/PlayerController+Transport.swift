@@ -100,7 +100,10 @@ extension PlayerController {
             audio.resume()
         }
         isPlaying = !paused
-        if paused { recorder.flushWatch(.now, paused: true, reporting: reportsToYouTube) }
+        if paused {
+            if isMixing { isMixing = false }
+            recorder.flushWatch(.now, paused: true, reporting: reportsToYouTube)
+        }
         updateBuffering()
         publishPlayback()
     }
@@ -164,6 +167,8 @@ extension PlayerController {
         playback.started = false
         playback.loading = true
         playback.stalled = false
+        // A blend the song skipped from was never heard to its end.
+        if isMixing { isMixing = false }
         playback.duration = track.seconds
         playback.requestedAt = .now
         playback.currentPremium = false
@@ -321,6 +326,7 @@ extension PlayerController {
         playback.started = false
         playback.loading = false
         playback.itemID = nil
+        if isMixing { isMixing = false }
         resolving?.cancel()
         reopenWait?.cancel()
         gapless.unqueue(into: &prefetcher)

@@ -8,6 +8,8 @@ struct MotionArtworkView: View {
     static let fade = Animation.easeInOut(duration: 0.5)
 
     let track: Track
+    /// Pauses a covered hero without destroying its AVQueuePlayer or resetting the clip on the way back.
+    var presentationActive = true
 
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
@@ -37,7 +39,7 @@ struct MotionArtworkView: View {
         let shown = video != nil && ready == video
         ZStack {
             if let video {
-                LoopingVideo(url: video, playing: app.player.isPlaying && scenePhase == .active) {
+                LoopingVideo(url: video, playing: presentationActive && app.player.isPlaying && scenePhase == .active) {
                     ready = video
                 }
                 .id(video)
@@ -117,8 +119,11 @@ struct LoopingVideo: UIViewRepresentable {
 
         func stop() {
             observation?.invalidate()
+            observation = nil
             looper?.disableLooping()
+            looper = nil
             player.pause()
         }
     }
 }
+

@@ -161,6 +161,28 @@ Every release is built by [GitHub Actions](.github/workflows/release.yml) from m
 
 </details>
 
+<details>
+<summary><b>Building an unsigned IPA on GitHub, to sign yourself</b></summary>
+<br>
+
+[Build iOS Unsigned IPA](.github/workflows/build.yml) builds a Release `.ipa` for a physical iPhone and leaves it as a download, for AltStore, SideStore, Feather or another tool to sign with your own certificate. It needs no Apple ID, certificate, provisioning profile or secret, and it publishes nothing.
+
+1. Open the repository on GitHub and tap **Actions**.
+2. Choose **Build iOS Unsigned IPA** on the left.
+3. Tap **Run workflow**, pick the branch (usually `main`) and confirm.
+4. Wait for the run, which takes a few minutes; open it.
+5. Download the **Lily-iOS-Unsigned** artifact from the run's summary, and unzip it.
+6. Inside is `Lily-unsigned.ipa`, its `.sha256`, and `build-info.json` naming the commit, Xcode and SDK it was built with.
+7. Open the `.ipa` with your signing tool and install it on the iPhone.
+
+The workflow only appears for a branch that has it, and the **Run workflow** button only shows on the repository's default branch. To check the download, run `shasum -a 256 -c Lily-unsigned.ipa.sha256`.
+
+The IPA is unsigned, so an iPhone refuses it until a signing tool has signed it with a certificate and a profile that allow your device. Everything else is final: it is an arm64 build for iPhoneOS with all its resources, and no simulator slice. It also has no Last.fm key, which only the release build's secrets add, so **Settings ▸ Account ▸ Last.fm** will say it is unavailable there; YouTube, playback, lyrics, downloads and the rest are unaffected. Installing it under a different bundle identifier than `local.lily.ios` starts with an empty container: settings, history and downloads stay with the old one.
+
+The audit behind this workflow, its build and validation results, and what still needs a real iPhone, is in [docs/app-production-audit.md](docs/app-production-audit.md).
+
+</details>
+
 ## Licence
 
 Lily for iPhone is a port of [Lily for Windows](https://github.com/Visxoz/lily) and, like it, free software under the [GNU General Public License, version 3](LICENSE).
